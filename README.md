@@ -1,97 +1,84 @@
-# SGBD — Lei do Bem | Frontend
+# SGA-LB — Lei do Bem | Frontend
 
-Interface web para acompanhamento de projetos de Pesquisa, Desenvolvimento e Inovação, com controle de acesso, marcos experimentais, evidências, dedicação de pessoas, dispêndios e preparação de dossiês.
+Interface web do **SGA-LB (Sistema de Gestão e Acompanhamento da Lei do Bem)**, desenvolvida pelo **Squad 35** como projeto acadêmico no contexto da residência **BBTS**.
 
-Projeto acadêmico desenvolvido no contexto da residência BBTS.
+O sistema reúne informações de projetos de Pesquisa, Desenvolvimento e Inovação (PD&I), evidenciação técnica, dedicação de pessoas, dispêndios, governança e preparação de dossiês de apoio ao FORMP&D. O frontend consome a API do projeto e adapta as telas conforme o perfil do usuário.
 
-> Os relatórios são materiais internos de apoio. A plataforma não realiza submissão automática ao MCTI nem certifica elegibilidade fiscal.
+> **Importante:** as informações e exportações auxiliam a organização de registros. A aplicação não envia formulários ao MCTI e não comprova, por si só, elegibilidade fiscal.
+
+**Backend:** [Squad35-Backend](https://github.com/Squad-35-BBTS/Squad35-Backend).
 
 ## Tecnologias
 
-- React.
-- TypeScript.
-- Vite.
-- CSS e Tailwind CSS.
-- ESLint.
-- Integração com API REST e autenticação JWT.
+- **React 19** com **TypeScript 6**.
+- **Vite 8**, com plugin oficial do React.
+- **Tailwind CSS 4** e folhas de estilo CSS do projeto.
+- **ESLint 10** e configuração para React/TypeScript.
+- **Fetch API** para comunicação com o backend REST, com autenticação **JWT**.
+- Ferramentas de acessibilidade e integração visual com o **VLibras**.
+- Configuração de publicação como SPA na **Vercel**.
 
 ## Arquitetura
 
-| Componente | Responsabilidade | Hospedagem |
-| --- | --- | --- |
-| Frontend | Interface e navegação por perfil | Vercel |
-| Backend | Autenticação, autorização e regras de negócio | Render |
-| PostgreSQL | Persistência dos dados | Neon |
+```text
+Navegador (React / Vite)
+         |
+         | HTTPS + Bearer JWT
+         v
+API REST (Express / Node.js)
+         |
+         | Prisma ORM
+         v
+PostgreSQL
+```
 
-O navegador acessa o backend por HTTPS.
+Em ambiente de desenvolvimento, o proxy Vite recebe as chamadas a `/api` e as redireciona ao backend, removendo o prefixo. Em produção, o frontend pode usar a URL HTTPS da API diretamente.
 
-O frontend não se conecta diretamente ao PostgreSQL e não deve receber credenciais do banco.
+O frontend **não se conecta ao banco de dados** nem deve receber segredos de autenticação ou acesso à infraestrutura. A autorização efetiva é responsabilidade do backend.
 
-## Funcionalidades
+## Funcionalidades implementadas
 
-- Login, logout e manutenção da própria conta.
-- Dashboard com indicadores e acompanhamento das etapas dos projetos.
-- Busca por projetos.
-- Filtros por classificação, situação do dossiê e ano-base.
-- Cadastro e edição de projetos conforme as permissões.
-- Abertura de projetos pela tabela e navegação por teclado.
-- Consulta e cadastro de marcos experimentais.
-- Upload e download de evidências.
-- Registro de horas e aprovação pelo gestor.
-- Acompanhamento de dispêndios.
-- Preparação técnica e anual do dossiê FORMP&D.
-- Exportação CSV.
-- Impressão para salvar em PDF.
-- Consulta cadastral de CNPJ.
-- Tema claro e escuro.
-- Layout responsivo e ferramentas de acessibilidade.
-
-A consulta de CNPJ apresenta informações cadastrais; ela não determina a elegibilidade à Lei do Bem.
-
-## Perfis de acesso
-
-| Perfil | Escopo |
+| Área | Recursos |
 | --- | --- |
-| Gestor | Acesso amplo; valida registros, aprova horas, emite pareceres e fecha/reabre dossiês |
-| Analista P&D | Cadastra e edita projetos e registros operacionais; prepara informações e consulta relatórios |
-| Auditor | Consulta projetos, marcos, evidências e dedicação das pessoas, sem editar nem visualizar custos |
-| Consultoria especializada | Consulta projetos e edita enquadramento e complementos técnicos, sem acesso financeiro |
+| Acesso e conta | Login, logout, consulta/atualização de perfil, alteração e recuperação de senha |
+| Dashboard | Indicadores, visão de portfólio e progresso das etapas dos projetos |
+| Iniciativas | Cadastro, edição, visualização, busca e filtros por situação, classificação e ano-base |
+| Marcos e evidências | Registro e validação conforme permissões, anexação e download de arquivos |
+| Dedicação e despesas | Timesheets, aprovação de horas pelo gestor, registro e visualização de dispêndios |
+| Governança | Pareceres técnicos, alertas, pendências, auditoria e gestão de fechamento/reabertura do dossiê |
+| Encerramento | Ação de finalização de projetos condicionada às cinco etapas exigidas pelo backend |
+| FORMP&D | Complementação técnica por projeto, preenchimento anual, consulta de pendências e relatórios em CSV e HTML/impressão |
+| Consulta cadastral | Consulta de CNPJ com validação do número e dados obtidos via API |
+| Acessibilidade e aparência | Tema claro/escuro, aumento de texto, alto contraste, links sublinhados, redução de movimento, navegação por teclado, VLibras e layout adaptável |
 
-Todos podem acessar a própria conta.
+### Organização por perfis
 
-Algumas operações são compartilhadas entre perfis. As permissões também são aplicadas no backend: esconder um botão não substitui a autorização da API.
+| Perfil | Principais possibilidades |
+| --- | --- |
+| **Gestor** | Validação e aprovação, pareceres, auditoria e controle de dossiês |
+| **Analista P&D** | Cadastro de projetos, marcos, evidências, dedicação, dispêndios e preparação dos dados permitidos |
+| **Auditor** | Consulta de projetos e evidências, sem edição e sem exibição de valores financeiros |
+| **Consultoria especializada** | Consulta de projetos e edição restrita a enquadramento e complementação técnica |
+
+As telas são filtradas conforme o retorno de `/auth/permissoes`. A API também valida cada operação e filtra respostas restritas. Um botão oculto no navegador **não é, isoladamente, um controle de segurança**.
 
 ## Requisitos
 
-- Node.js 22.12 ou superior da linha 22.x.
-- npm.
-- Git.
-- Backend configurado para o modo integrado.
-
-O arquivo `.node-version` indica a versão desejada, mas não instala o Node.js.
-
-Confira a instalação:
-
-```bash
-node -v
-npm -v
-```
+- Node.js **22.12+** na linha 22.x. O `.node-version` indica `22`.
+- npm e Git.
+- Backend acessível para operação com dados reais; consulte o [README do backend](https://github.com/Squad-35-BBTS/Squad35-Backend/blob/main/README.md).
 
 ## Instalação
 
-Clone este repositório e abra o terminal na raiz do projeto.
-
-Instale as dependências:
-
 ```bash
+git clone https://github.com/Squad-35-BBTS/Squad35-Frontend.git
+cd Squad35-Frontend
 npm ci
 ```
 
-Mantenha o `package-lock.json` versionado para permitir uma instalação reproduzível.
+### Executar com backend local
 
-### Configuração local
-
-Crie um arquivo `.env` na raiz:
+Crie `.env` na raiz:
 
 ```env
 VITE_API_URL=/api
@@ -99,201 +86,145 @@ VITE_DEMO_MODE=false
 BACKEND_URL=http://localhost:3300
 ```
 
-Essa configuração usa o proxy de desenvolvimento do Vite:
+1. Configure e inicie o backend na porta padrão `3300`.
+2. Na pasta do frontend, execute `npm run dev`.
+3. Abra `http://localhost:5173`.
 
-- O frontend chama caminhos iniciados por `/api`.
-- O Vite encaminha as chamadas ao backend.
-- O prefixo `/api` é removido antes do encaminhamento.
+O proxy de `vite.config.ts` encaminha `/api/...` para `BACKEND_URL/...`, eliminando `/api` antes de repassar a chamada. O backend expõe suas rotas **sem** prefixo `/api`.
 
-Inicie o backend conforme o README dele.
+### Usar backend remoto
 
-Depois, execute o frontend:
-
-```bash
-npm run dev
-```
-
-Endereço local:
-
-```text
-http://localhost:5173
-```
-
-### Usar um backend remoto
-
-Configure a URL HTTPS do backend:
+Para acessar diretamente a API publicada:
 
 ```env
 VITE_API_URL=https://SEU_BACKEND.onrender.com
 VITE_DEMO_MODE=false
 ```
 
-Não acrescente `/api` quando o backend publicado expõe as rotas diretamente na raiz.
+Não acrescente `/api` a uma URL de backend que disponibiliza as rotas na raiz. Reinicie o Vite após editar `.env`. A origem do frontend precisa estar liberada em `CORS_ORIGINS` no backend.
 
-Reinicie o Vite após alterar o `.env`.
-
-A origem do frontend também precisa estar autorizada em `CORS_ORIGINS` no backend.
-
-## Modo demonstração
-
-Para visualizar a interface com dados fictícios:
+### Modo de demonstração
 
 ```env
 VITE_DEMO_MODE=true
 ```
 
-Características:
+O modo demo funciona **somente durante o desenvolvimento** (`import.meta.env.DEV`). Apresenta uma conta e um conjunto restrito de dados fictícios, permite explorar partes da interface e bloqueia gravações. **Não é um backend simulado completo**: consultas sem dados de demonstração previstos em `src/lib/demo.ts` exigem o backend real. Para testar integração, desative a opção e autentique-se em uma conta autorizada.
 
-- Disponível apenas no desenvolvimento.
-- Utiliza dados simulados.
-- Permite explorar a interface.
-- Bloqueia operações de gravação.
+## Scripts disponíveis
 
-Para testar a integração real, utilize:
-
-```env
-VITE_DEMO_MODE=false
-```
-
-Entre com uma conta autorizada.
-
-## Comandos
-
-| Comando | Finalidade |
+| Comando | Resultado |
 | --- | --- |
-| `npm run dev` | Iniciar desenvolvimento local |
-| `npm run build` | Verificar TypeScript e gerar a pasta `dist` |
-| `npm run lint` | Executar análise estática |
-| `npm run preview` | Visualizar localmente o build gerado |
+| `npm run dev` | Inicializa servidor Vite na porta 5173 |
+| `npm run build` | Executa checagem TypeScript e gera `dist/` |
+| `npm run lint` | Executa ESLint |
+| `npm run preview` | Pré-visualiza o build produzido |
 
-Execute antes de enviar alterações:
+Antes de enviar alterações:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-O comando `preview` serve o build já gerado e não deve depender do proxy de desenvolvimento.
+**O `package.json` atual não declara script `npm test`.** Não há uma suíte automatizada de frontend configurada como comando npm no checkout analisado. O `preview` não usa o proxy de desenvolvimento; para validar o build, configure a URL efetiva da API antes do build.
 
-Para essa verificação, gere o build com a URL real do backend configurada.
+## Estrutura do projeto
 
-## Testes funcionais
-
-Use uma base de testes, contas autorizadas e dados fictícios.
-
-### Analista
-
-1. Criar um projeto com ano-base definido.
-2. Editar sua descrição.
-3. Cadastrar um marco experimental.
-4. Anexar uma evidência fictícia.
-5. Registrar horas com justificativa.
-6. Registrar um dispêndio.
-7. Confirmar que não pode aprovar horas ou fechar o dossiê.
-
-### Consultoria
-
-1. Consultar o projeto.
-2. Editar o enquadramento.
-3. Preencher o complemento técnico.
-4. Confirmar que os dados permanecem após atualizar a página.
-5. Confirmar ausência de acesso financeiro.
-6. Testar o aviso de alterações não salvas no complemento técnico.
-
-### Auditor
-
-1. Consultar o projeto.
-2. Consultar marcos e evidências.
-3. Baixar uma evidência de teste.
-4. Consultar dedicação das pessoas.
-5. Confirmar ausência de edição e de valores financeiros.
-
-### Gestor
-
-1. Conferir os registros cadastrados.
-2. Validar evidência e marco.
-3. Aprovar horas.
-4. Editar horas aprovadas e confirmar que exigem nova aprovação.
-5. Conferir o dossiê e suas pendências.
-6. Exportar CSV e abrir a impressão.
-7. Testar fechamento e reabertura quando os requisitos estiverem atendidos.
-8. Consultar os logs disponíveis.
-
-### Conferências gerais
-
-- Despesas de R$ 0,10 e R$ 0,20 devem totalizar R$ 0,30 em um projeto sem outras despesas.
-- Uma despesa com data fora do ano-base deve ser recusada.
-- Atualizar a página deve preservar os dados gravados.
-- Custos de pessoal e dispêndios devem permanecer separados.
-- Testar temas claro e escuro.
-- Testar visualização no celular.
-- Testar Tab, Shift+Tab e fechamento dos formulários com Escape.
-
-A segurança das permissões também deve ser verificada por chamadas diretas à API: operações não autorizadas devem retornar 403.
-
-Se a suíte automatizada estiver incluída e o script estiver configurado no `package.json`, execute:
-
-```bash
-npm test
+```text
+public/
+  bbts-logo.png
+  favicon.png
+  icons.svg
+  telas/                     # Protótipos e materiais de referência
+  vlibras-position.js
+src/
+  assets/                    # Recursos visuais
+  components/                # Acessos, formulários, FORMP&D, perfil e acessibilidade
+  lib/                       # Cliente HTTP, demo, cálculos e utilitários
+  App.tsx                    # Fluxos, páginas e operações da aplicação
+  main.tsx                   # Entrada React, tema e acessibilidade
+  types.ts                   # Tipos principais de domínio
+  *.css                      # Estilos e temas
+index.html
+vite.config.ts                 # Proxy de desenvolvimento
+vercel.json                   # Fallback da SPA
+package.json
 ```
 
-Testes simulados não substituem a conferência integrada no navegador.
+O conteúdo de `public/telas/` consiste em telas e recursos de referência; o aplicativo principal é renderizado a partir de `src/main.tsx` e `src/App.tsx`.
+
+## Fluxo de uso resumido
+
+1. O usuário acessa a tela de autenticação e entra com uma conta existente.
+2. O frontend consulta a API e carrega as permissões do perfil.
+3. O usuário visualiza o portfólio, busca uma iniciativa e confere indicadores e etapas.
+4. Perfis autorizados cadastram projetos, registram marcos, anexos, horas e dispêndios.
+5. O gestor valida os registros e acompanha pendências, alertas e pareceres.
+6. Os responsáveis complementam a preparação técnica e anual do FORMP&D.
+7. Os relatórios internos podem ser consultados/exportados; o encerramento exige que as regras do backend sejam cumpridas.
+
+## Acessibilidade
+
+A interface inclui recursos implementados em `src/components/AccessibilityTools.tsx` e arquivos de estilo:
+
+- Ajuste do tamanho do texto (100%, 112,5% e 125%).
+- Alto contraste, links sublinhados e redução de movimento.
+- Tema claro/escuro.
+- Link para pular diretamente ao conteúdo principal.
+- Interações por teclado e gerenciamento de foco em formulários/diálogos.
+- Inclusão do script público do VLibras para tradução em Libras.
+
+Estes recursos **não significam certificação automática de conformidade WCAG**; o projeto ainda deve ser testado em diferentes navegadores, dispositivos, tecnologias assistivas e fluxos reais.
+
+## Testes manuais sugeridos
+
+Realize verificações com dados fictícios e usuários de cada perfil:
+
+| Cenário | O que conferir |
+| --- | --- |
+| Conta | Login, logout, atualização de perfil e recuperação (com e-mail configurado) |
+| Projeto | Criar, editar, filtrar e reabrir; validar regras de ano-base e estados |
+| Evidências | Rejeição de arquivos vazios ou maiores que 5 MiB, download e validação |
+| Horas | Aprovação e necessidade de reaprovação após edição |
+| Financeiro | Soma precisa (R$ 0,10 + R$ 0,20 = R$ 0,30) e separação de custos |
+| Permissões | Auditor/consultoria não podem obter dados financeiros ou editar recursos proibidos |
+| Dossiê | Pendências, parecer da revisão, fechamento/reabertura e finalização das etapas |
+| FORMP&D | Complementos, avisos de mudanças não salvas, revisão, CSV e impressão |
+| Acessibilidade | Teclado, foco, Escape, temas, contraste, redimensionamento e celular |
+
+Para validar segurança, também faça chamadas diretas à API e confira respostas **403** em operações não autorizadas.
 
 ## Publicação na Vercel
 
-| Configuração | Valor |
+| Campo | Valor sugerido |
 | --- | --- |
-| Preset | Vite |
+| Framework | Vite |
 | Instalação | `npm ci` |
 | Build | `npm run build` |
 | Diretório de saída | `dist` |
-| Node.js | 22.x |
+| Node | 22.x |
 
-Configure no painel:
+Configure no projeto da Vercel:
 
 ```env
 VITE_API_URL=https://SEU_BACKEND.onrender.com
 VITE_DEMO_MODE=false
 ```
 
-O `vercel.json` configura o fallback das rotas SPA para `index.html`.
+O arquivo `vercel.json` configura o fallback da SPA para `index.html`. Após publicar, autorize a origem do site nas variáveis `CORS_ORIGINS` e `FRONTEND_URL` do backend. Mudanças em variáveis `VITE_*` exigem **novo build** e publicação.
 
-Após publicar:
+## Segurança e limites
 
-1. Autorize a origem exata do frontend em `CORS_ORIGINS` no backend.
-2. Atualize `FRONTEND_URL` no backend.
-3. Aplique as alterações do serviço.
-4. Teste login e consultas pelo endereço publicado.
+- As variáveis `VITE_*` são incorporadas ao bundle do frontend: **não armazene segredos nelas**.
+- Nunca versione `.env`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, senhas, chaves de e-mail ou tokens.
+- A sessão é guardada em `sessionStorage` (chave `sgalb.session.v1`); o token é enviado como Bearer nas chamadas autenticadas. Uma resposta `401` encerra a sessão local.
+- A aplicação usa timeout de aproximadamente **30 segundos** nas requisições HTTP.
+- O modo demo não persiste alterações e não substitui o backend.
+- Indicadores e relatórios não substituem a validação técnica/fiscal, nem representam envio oficial ao MCTI.
+- Disponibilidade de produção depende da infraestrutura e serviços externos configurados.
 
-Alterações nas variáveis utilizadas pelo Vite exigem um novo build para aparecer no frontend publicado.
+---
 
-## Segurança
-
-As variáveis `VITE_*` entram no código público gerado.
-
-Nunca coloque nelas:
-
-- Senhas.
-- Tokens privados.
-- `DATABASE_URL`.
-- `DIRECT_URL`.
-- `JWT_SECRET`.
-- Credenciais de serviços de e-mail.
-
-Não versione:
-
-- `.env` e backups de configuração.
-- Dumps de banco.
-- Credenciais.
-- Arquivos de evidência reais.
-- Capturas de tela ou logs com dados sensíveis.
-
-Um `.env.example`, quando existir, deve conter somente exemplos fictícios.
-
-## Limitações
-
-- Indicadores de progresso não representam aprovação fiscal.
-- Relatórios são materiais de apoio ao preenchimento.
-- A recuperação de senha exige configuração do provedor de e-mail.
-- Serviços gratuitos podem apresentar limites e demora após inatividade.
-- O ambiente acadêmico não deve ser tratado como infraestrutura com disponibilidade garantida.
+**Projeto acadêmico — Squad 35 | Residência BBTS**  
+[Frontend](https://github.com/Squad-35-BBTS/Squad35-Frontend) · [Backend](https://github.com/Squad-35-BBTS/Squad35-Backend)
